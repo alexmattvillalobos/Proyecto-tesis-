@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+.venv/
+modelo_opendss/resultados/
