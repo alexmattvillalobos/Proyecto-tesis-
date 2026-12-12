@@ -1,0 +1,13 @@
+! Red radial equilibrada de ejemplo: valores ficticios, no representa una red real.
+Clear
+New Circuit.RedSintetica phases=3 bus1=fuente basekv=23 pu=1.0 MVAsc3=1000 MVAsc1=1000
+New Line.tramo1 phases=3 bus1=fuente bus2=barra1 length=1 units=km r1=0.30 x1=0.35 r0=0.90 x0=1.05 c1=0 c0=0
+New Line.tramo2 phases=3 bus1=barra1 bus2=barra2 length=1 units=km r1=0.30 x1=0.35 r0=0.90 x0=1.05 c1=0 c0=0
+New Load.demanda1 phases=3 bus1=barra1 conn=wye kv=23 kw=500 kvar=200 model=1
+New Load.demanda2 phases=3 bus1=barra2 conn=wye kv=23 kw=400 kvar=150 model=1
+! Carga trifásica agregada, deshabilitada para el caso base.
+New Load.cargadores phases=3 bus1=barra2 conn=wye kv=23 kw=300 kvar=0 model=1 enabled=no
+Set VoltageBases=[23]
+CalcVoltageBases
+Set mode=snapshot
+Solve
