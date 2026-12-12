@@ -36,6 +36,26 @@ python revision_tensiones/revisar.py modelo_opendss/resultados/con_cargadores.cs
 
 En la prueba realizada, ambos casos convergieron. El mínimo de tensión fue aproximadamente 0,99837 pu en el caso base y 0,99796 pu con cargadores; las pérdidas activas fueron aproximadamente 0,634 y 1,181 kW, respectivamente. Estos resultados dependen del modelo y de la versión del motor. Los CSV generados para cada escenario se guardan localmente en `modelo_opendss/resultados/`. La interfaz Python utiliza OpenDSSDirect.py y su motor compatible; no necesita ejecutar la interfaz gráfica de OpenDSS.
 
+## 4. Comparación de ubicación y potencia
+
+Con la dependencia de OpenDSSDirect instalada, ejecute:
+
+```powershell
+python modelo_opendss/comparar.py
+```
+
+El programa analiza el caso base y los cuatro casos de `modelo_opendss/escenarios.csv`: 150 y 300 kW en cada una de las dos barras. Cada fila corresponde a **una sola carga trifásica agregada**, de factor de potencia unitario; los casos son instantáneos e independientes. Se recompila la red para cada caso y el proceso se interrumpe si algún flujo no converge.
+
+El resultado se guarda en `modelo_opendss/resultados/comparacion.csv`, que se puede abrir con Excel. Incluye tensión mínima y su nodo, desviación máxima absoluta respecto a 1 pu, pérdidas activas totales, corriente máxima entre conductores de ambos extremos de las dos líneas y su línea, y diferencias respecto del caso base. No se comparan corrientes con límites térmicos. Ejecutar nuevamente reemplaza el CSV de salida.
+
+Para modificar los casos, edite una copia de `escenarios.csv`: cada fila requiere identificador único (letras, números, guion o guion bajo), barra1 o barra2, y potencia positiva en kW. `base` es un identificador reservado; el programa incorpora automáticamente el caso base. Ejemplo con rutas personalizadas:
+
+```powershell
+python modelo_opendss/comparar.py --escenarios mis_escenarios.csv --salida mis_resultados.csv
+```
+
+Este es un ejemplo educativo, sin perfiles horarios ni validación frente a una red real. No representa un proceso de optimización ni resultados de tesis.
+
 ## Pruebas
 
 ```powershell
