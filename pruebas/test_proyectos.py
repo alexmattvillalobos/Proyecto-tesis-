@@ -32,6 +32,29 @@ class ProyectosTest(unittest.TestCase):
         self.assertIn("b: 0.9400 pu", result.stdout)
 
     @unittest.skipUnless(importlib.util.find_spec("opendssdirect"), "OpenDSSDirect.py no está instalado")
+    def test_comparacion_de_escenarios(self):
+        script = ROOT / "modelo_opendss/comparar.py"
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "resultados.csv"
+            result = subprocess.run([sys.executable, str(script), "--salida", str(path)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            with path.open(encoding="utf-8-sig", newline="") as f:
+                rows = {row["escenario"]: row for row in csv.DictReader(f)}
+            self.assertEqual(len(rows), 5)
+            self.assertAlmostEqual(float(rows["base"]["incremento_perdidas_kw"]), 0.0)
+            self.assertGreater(float(rows["b2_300"]["perdidas_kw"]), float(rows["b1_300"]["perdidas_kw"]))
+            self.assertLess(float(rows["b2_300"]["tension_min_pu"]), float(rows["b1_300"]["tension_min_pu"]))
+            self.assertGreater(float(rows["b1_300"]["corriente_max_a"]), float(rows["base"]["corriente_max_a"]))
+            bad = Path(temp) / "mal.csv"
+            bad.write_text("escenario,barra,potencia_kw\nx,barra2,nan\n", encoding="utf-8")
+            rejected = subprocess.run([sys.executable, str(script), "--escenarios", str(bad), "--salida", str(Path(temp) / "bad_out.csv")], capture_output=True, text=True)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertFalse((Path(temp) / "bad_out.csv").exists())
+            same = subprocess.run([sys.executable, str(script), "--escenarios", str(bad), "--salida", str(bad)], capture_output=True, text=True)
+            self.assertNotEqual(same.returncode, 0)
+            self.assertIn("nan", bad.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(importlib.util.find_spec("opendssdirect"), "OpenDSSDirect.py no está instalado")
     def test_flujo_y_exportacion(self):
         result = subprocess.run([sys.executable, str(ROOT / "modelo_opendss/simular.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
